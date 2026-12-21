@@ -1,0 +1,136 @@
+# UiPath Test Cloud: right test, right release, even when changes ship out of order.
+#
+# One repository holds the app (webapp/) and its UiPath test project (the repository root) on the same
+# branch, so every change carries its own tests and expected results.
+#
+# Pull request   -> deploy the PR's copy of the app, then pack THIS branch's test project, upload it as a
+#                   new package version, run every test in it against the PR's copy and post the results.
+#                   A failure fails the check; with branch protection ("require status checks" and
+#                   "require branches to be up to date"), the merge waits until it passes.
+# Push to main   -> the same for main: the regression of the released version.
+# Run workflow   -> the same, on demand, for the branch you pick.
+#
+# Setup once per repository (README.md):
+#   Secrets   UIPATH_CLIENT_ID, UIPATH_CLIENT_SECRET (external application)
+#   Variables UIPATH_URL, UIPATH_ORG, UIPATH_TENANT, TM_PROJECT_KEY, TEST_FOLDER
+#   Pages     Settings > Pages > Deploy from a branch > gh-pages / (root)
+name: UiPath Test Cloud
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+    paths-ignore: ['README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy this version of the app
+    runs-on: ubuntu-latest
+    outputs:
+      app_url: ${{ steps.publish.outputs.app_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish webapp/ to its own folder on GitHub Pages
+        id: publish
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then slug="pr-$PR_NUMBER"; label="PR #$PR_NUMBER ($BRANCH)"; sha="${{ github.event.pull_request.head.sha }}"
+          else slug="${BRANCH//\//-}"; label="$BRANCH"; sha="$GITHUB_SHA"; fi
+          url="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/$slug/"
+          version=$(jq -r .version webapp/version.json)
+          jq --arg b "$label" --arg c "${sha::7}" '. + {branch:$b, commit:$c}' webapp/version.json > v.json && mv v.json webapp/version.json
+          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            rm -rf site
+            git clone --depth 1 --branch gh-pages "$remote" site 2>/dev/null \
+              || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin "$remote"; }
+            rm -rf "site/$slug" && mkdir -p "site/$slug" && cp -r webapp/. "site/$slug/"
+            touch site/.nojekyll
+            git -C site add -A
+            git -C site commit -q -m "Deploy $label ($version, ${sha::7})" || true
+            git -C site push -q origin gh-pages && break
+            sleep $((attempt * 3))
+          done
+          for i in $(seq 1 40); do
+            if curl -sf "${url}version.json?nocache=$RANDOM" | grep -q "${sha::7}"; then
+              echo "app_url=$url" >> "$GITHUB_OUTPUT"
+              echo "### App v$version deployed: $url" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 6
+          done
+          echo "The site did not show commit ${sha::7} in time"; exit 1
+
+  test:
+    name: Test this branch with its own tests
+    needs: deploy
+    if: vars.UIPATH_URL != '' && (github.event_name != 'push' || github.ref_name == 'main')
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ needs.deploy.outputs.app_url }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the UiPath CLI
+        run: npm install -g @uipath/cli @uipath/test-manager-tool && uip --version
+      - name: Sign in to UiPath Test Cloud
+        env:
+          UIPATH_CLIENT_ID: ${{ secrets.UIPATH_CLIENT_ID }}
+          UIPATH_CLIENT_SECRET: ${{ secrets.UIPATH_CLIENT_SECRET }}
+        run: |
+          uip login --authority "${{ vars.UIPATH_URL }}" --organization "${{ vars.UIPATH_ORG }}" --tenant "${{ vars.UIPATH_TENANT }}" \
+            --client-id env.UIPATH_CLIENT_ID --client-secret env.UIPATH_CLIENT_SECRET --output json > login.json \
+            && jq -r '"Signed in to " + .Data.Organization + "/" + .Data.Tenant' login.json
+      - name: Pack this branch's tests, run them against this version, wait
+        run: |
+          mkdir -p tm-results
+          # The tests built from this branch point at this branch's copy of the app.
+          for f in Tests/*.xaml; do sed -i -E "s#(\.in_AppUrl=\")[^\"]*\"#\1$APP_URL\"#" "$f"; done
+          grep -h -o 'in_AppUrl="[^"]*"' Tests/*.xaml | sort -u
+          echo "Branch $BRANCH (${HEAD_SHA::7}): packing its own tests and running them against $APP_URL"
+          set +e
+          uip tm run --type package --project-key "${{ vars.TM_PROJECT_KEY }}" --project-path project.json \
+            --folder-path "${{ vars.TEST_FOLDER }}" \
+            --result-path tm-results/junit.xml --timeout 1500 --output json > tm-results/run.json
+          code=$?
+          set -e
+          jq -r '.Data | "Package \(.PackageName) \(.PackageVersion): \(.Passed) passed, \(.Failed) failed. \(.ExecutionUrl)"' tm-results/run.json || cat tm-results/run.json
+          node .github/uipath/summarize.mjs tm-results
+          exit $code
+      - name: Add the results to the job summary
+        if: always()
+        run: cat tm-results/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Post the results on the pull request
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('tm-results/results.md')) return;
+            const body = fs.readFileSync('tm-results/results.md', 'utf8');
+            const { owner, repo } = context.repo, issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find(c => c.body.includes('<!-- uipath-test-cloud -->'));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-cloud-results
+          path: tm-results/

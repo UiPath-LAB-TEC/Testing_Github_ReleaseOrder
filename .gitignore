@@ -1,0 +1,12 @@
+# Studio: machine-local folders
+.local/
+.screenshots/
+.settings/
+.project/
+*.nupkg
+# Pipeline output
+tm-results/
+LoanResult*.png
+# Studio: generated files and unsaved-change backups
+.codedworkflows/
+~*.xaml
