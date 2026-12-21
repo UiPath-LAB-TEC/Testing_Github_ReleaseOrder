@@ -29,14 +29,14 @@
       <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Validate loan application declines a loan amount of 100001 above the limit" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Validate loan application declines a loan amount of 90001 above the limit" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="loanStatus" />
       <Variable x:TypeArguments="x:String" Name="decisionReason" />
       <Variable x:TypeArguments="x:String" Name="screenshotPath" />
     </Sequence.Variables>
     <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_2">
-      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 100001 over 5 years, income 300000, age 40, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 90001 over 5 years, income 300000, age 40, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
     </Sequence>
     <Sequence DisplayName="... When" sap2010:WorkflowViewState.IdRef="Sequence_3">
       <ui:InvokeWorkflowFile DisplayName="Apply for a loan (ApplyForLoan.xaml)" UnSafe="False" WorkflowFileName="Workflows\ApplyForLoan.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
@@ -44,7 +44,7 @@
           <InArgument x:TypeArguments="x:String" x:Key="in_AppUrl">[in_AppUrl]</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Username">jane.richards</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Password">Welcome1</InArgument>
-          <InArgument x:TypeArguments="x:String" x:Key="in_Amount">100001</InArgument>
+          <InArgument x:TypeArguments="x:String" x:Key="in_Amount">90001</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Term">5</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Income">300000</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Age">40</InArgument>
@@ -69,7 +69,7 @@
           <InArgument x:TypeArguments="x:String">[decisionReason]</InArgument>
         </uta:VerifyExpressionWithOperator.FirstExpression>
         <uta:VerifyExpressionWithOperator.SecondExpression>
-          <InArgument x:TypeArguments="x:String">above the $100,000 limit</InArgument>
+          <InArgument x:TypeArguments="x:String">above the $90,000 limit</InArgument>
         </uta:VerifyExpressionWithOperator.SecondExpression>
       </uta:VerifyExpressionWithOperator>
     </Sequence>
