@@ -29,14 +29,14 @@
       <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Validate loan application approves a loan amount of 100000 at the maximum boundary" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Validate loan application approves a loan amount of 90000 at the maximum boundary" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="loanStatus" />
       <Variable x:TypeArguments="x:String" Name="decisionReason" />
       <Variable x:TypeArguments="x:String" Name="screenshotPath" />
     </Sequence.Variables>
     <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_2">
-      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 100000 over 3 years, income 200000, age 30, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 90000 over 3 years, income 200000, age 30, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
     </Sequence>
     <Sequence DisplayName="... When" sap2010:WorkflowViewState.IdRef="Sequence_3">
       <ui:InvokeWorkflowFile DisplayName="Apply for a loan (ApplyForLoan.xaml)" UnSafe="False" WorkflowFileName="Workflows\ApplyForLoan.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
@@ -44,7 +44,7 @@
           <InArgument x:TypeArguments="x:String" x:Key="in_AppUrl">[in_AppUrl]</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Username">jane.richards</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Password">Welcome1</InArgument>
-          <InArgument x:TypeArguments="x:String" x:Key="in_Amount">100000</InArgument>
+          <InArgument x:TypeArguments="x:String" x:Key="in_Amount">90000</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Term">3</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Income">200000</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Age">30</InArgument>
