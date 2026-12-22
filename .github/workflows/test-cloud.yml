@@ -110,7 +110,11 @@ jobs:
             --result-path tm-results/junit.xml --timeout 1500 --output json > tm-results/run.json
           code=$?
           set -e
-          jq -r '.Data | "Package \(.PackageName) \(.PackageVersion): \(.Passed) passed, \(.Failed) failed. \(.ExecutionUrl)"' tm-results/run.json || cat tm-results/run.json
+          if jq -e '.Data.PackageName' tm-results/run.json >/dev/null 2>&1; then
+            jq -r '.Data | "Package \(.PackageName) \(.PackageVersion): \(.Passed) passed, \(.Failed) failed. \(.ExecutionUrl)"' tm-results/run.json
+          else
+            jq -r '"Test Cloud refused the run (exit '"$code"'): \(.Message // "")  \(.Instructions // "")"' tm-results/run.json 2>/dev/null || cat tm-results/run.json
+          fi
           node .github/uipath/summarize.mjs tm-results
           exit $code
       - name: Add the results to the job summary
