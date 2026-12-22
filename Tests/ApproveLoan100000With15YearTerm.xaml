@@ -1,4 +1,4 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="Tests_ApproveLoan100000With15YearTerm" this:Tests_ApproveLoan100000With15YearTerm.in_AppUrl="https://uipath-lab-tec.github.io/Testing_Github_ReleaseOrder/main/" this:Tests_ApproveLoan100000With15YearTerm.in_Amount="100000" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uta="clr-namespace:UiPath.Testing.Activities;assembly=UiPath.Testing.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="Tests_ApproveLoan100000With15YearTerm" this:Tests_ApproveLoan100000With15YearTerm.in_AppUrl="https://uipath-lab-tec.github.io/Testing_Github_ReleaseOrder/main/" this:Tests_ApproveLoan100000With15YearTerm.in_Amount="90000" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:uta="clr-namespace:UiPath.Testing.Activities;assembly=UiPath.Testing.Activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
     <x:Property Name="in_AppUrl" Type="InArgument(x:String)" />
     <x:Property Name="in_Amount" Type="InArgument(x:String)" />
@@ -30,14 +30,14 @@
       <AssemblyReference>UiPath.Testing.Activities</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Validate loan application approves 100000 with the new 15-year term" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Validate loan application approves 90000 (the new limit) with the 15-year term" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="loanStatus" />
       <Variable x:TypeArguments="x:String" Name="decisionReason" />
       <Variable x:TypeArguments="x:String" Name="screenshotPath" />
     </Sequence.Variables>
     <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_2">
-      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 100000 over 15 years, income 120000, age 35, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 90000 over 15 years, income 120000, age 35, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
     </Sequence>
     <Sequence DisplayName="... When" sap2010:WorkflowViewState.IdRef="Sequence_3">
       <ui:InvokeWorkflowFile DisplayName="Apply for a loan (ApplyForLoan.xaml)" UnSafe="False" WorkflowFileName="Workflows\ApplyForLoan.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
